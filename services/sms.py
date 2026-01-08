@@ -1,25 +1,16 @@
-from database.db import db
 from passlib.hash import argon2
+from models.student import Student
 
-def login(email: str, password: str):
-    for user in db:
-        if user["email"] == email and argon2.verify(password, user["password"]):
-            return {"message": f"{user['name']} logged in successfully"}
-    return {"message": "invalid credentials"}
-
-def create_student(name: str, email: str, password: str):
-    student_id = len(db)+ 1
-    hashed_password= argon2.hash(password)
+def create_student(db,name: str, email: str, password: str, age:int):
+    hashPassword = argon2.hash(password)
+    new_student = Student(name=name, email=email, password=hashPassword, age=age)
+    db.add(new_student)
+    # db.add_all([student1, student2])
+    db.commit()
     
-    db.append({"id": student_id, "name": name, "email": email, "password":hashed_password})
-    
-    return {" message":" Data inserted successfully"}
+    db.refresh(new_student)
+    return {"message": "Student created successfully"}
 
-def get_students():
-    return db
-
-def get_student_by_id(student_id: int):
-    for user in db:
-         if user["id"] == student_id:
-             return user
-    return {"message": "Student not found"}
+def get_students(db, id: int ):
+    students = db.query(Student).filter(id= Student.id).first()
+    return students 

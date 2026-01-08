@@ -1,21 +1,15 @@
-from fastapi import APIRouter
-from services.sms import get_students, login, create_student, get_student_by_id
-from models.schema import Login, CreateStudent, Student
-
+from fastapi import APIRouter, Depends
+from services.sms import  create_student, get_students
+from models.schema import  CreateStudent
+from database.deps import get_db
+from sqlalchemy.orm import Session
 api = APIRouter()
 
-@api.get("/get-students")
-def get_student():
-    return get_students()
-
-@api.post("/login")
-def login_user(user: Login):
-    return login(user.email, user.password)
 
 @api.post("/create-student")
-def create_students(student: CreateStudent):
-    return create_student(student.name, student.email, student.password)
+def create_students(student: CreateStudent,db:Session=Depends(get_db)):
+    return create_student(db,student.name, student.email, student.password, student.age)
 
-@api.post("/get-student-by-id")
-def get_studentbyid(student_id: Student):
-    return get_student_by_id(student_id.id)
+@api.get("/get-students")
+def get_student(db:Session=Depends(get_db)):
+    return get_students(db)

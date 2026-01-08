@@ -1,6 +1,7 @@
-from passlib.hash import argon2
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker, declarative_base
 
-db=[
-    {"id": 1, "name": "Saran", "email": "saran@gmail.com", "password": argon2.hash("saran123")},
-    {"id": 2, "name": "Vinu", "email": "vinu@gmail.com", "password": argon2.hash("vinu123")},
-]
+url = "sqlite:///./app.db"
+engine = create_engine(url,connect_args={"check_same_thread":False})
+sessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+Base= declarative_base()
